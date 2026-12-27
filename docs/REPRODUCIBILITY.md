@@ -1,4 +1,6 @@
-# Reproduction guide: Section 2.6 / Supplementary Information
+# Historical twelve-kernel model: reproduction guide
+
+For the three-kernel model and shared photon budget, see the [current reproduction instructions](../README.md).
 
 This guide documents release **v1.1.0**, preserving the v1.0.0 training kernels.
 It contains operational details moved
@@ -55,7 +57,7 @@ benchmarked; package download time depends on the connection and cache.
 
 ```bash
 python demo.py
-python -m unittest discover -p "test_*.py" -v
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 The demonstration generates sixteen deterministic synthetic 28 x 28 images,

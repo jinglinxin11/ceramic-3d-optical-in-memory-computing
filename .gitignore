@@ -12,6 +12,7 @@ outputs/
 *.npz
 *.npy
 *.csv
+!examples/fixed_budget/*.csv
 *.png
 *.jpg
 *.jpeg
@@ -28,3 +29,13 @@ outputs/
 build/
 dist/
 *.egg-info/
+
+# Small reproducibility inputs and compiled examples for the modular residual model.
+!src/residual_material_cnn/assets/split_indices.npz
+!src/residual_material_cnn/assets/models/seed0_compiled.npz
+!src/residual_material_cnn/assets/models/seed1_compiled.npz
+!src/residual_material_cnn/assets/models/seed2_compiled.npz
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mypy_cache/
