@@ -1,5 +1,38 @@
 # Rewritable volumetric optical-weight simulation
 
+## Fixed total budget: simulation and source data
+
+Run from the root of this checkout. The command writes new CSV files and
+does not download data. Use a fresh output directory for each replay.
+
+```bash
+python -m pip install -e ".[fixed-budget]"
+python -m tools.fixed_budget all --data data/MNIST/raw --output outputs/shared --verify
+```
+
+Replace `all` with `mvm`, `sensitivity` or `mnist` to run a subset. Only
+`mnist` needs the two official MNIST test gzip files (also needed for
+`all`). It reads the three bundled compiled models, without retraining.
+For exact random draws use NumPy 2.1.3, SciPy 1.15.3 and PyTorch 2.10.0
+on CPU (reference: Python 3.13.5, Windows). For mixed Intel OpenMP
+installations set `MKL_THREADING_LAYER=SEQUENTIAL` before starting Python.
+
+The [source CSVs](examples/fixed_budget) use **one shared budget** of
+10^8 nominal photoelectrons per unit input per projection, split across
+pairs, signs and outputs. Counts are Poisson with independent Gaussian
+read noise (3 electrons RMS). The optimized three-pair MVM gives **12.16
+bits**, not the separate historical **12.21 bits per-bank protocol** below.
+All values are simulations, not measured hardware performance.
+
+| Result | Data in examples/fixed_budget |
+|---|---|
+| Fig. 4d-f | fig4d: matched transmission range; fig4e: log10 pair/main ratios and predicted bits; fig4f: pooled noiseless two-correction counts and row percentages |
+| Table 1, Supplementary Tables 8, 10 and 11 | codebooks, mvm and mvm_trials. Exclude 4P_star for Table 1. MC and expected are output bits; quant, shot, read are MSE components; f0-f2 are power fractions. pair/two/three use equal shares, opt2/opt3 optimized shares. |
+| Supplementary Table 14 and matched-column controls | mnist_runs, noisy_means and mnist_predictions. Equal shares only. Direct/One/Two use 1/2/3 pairs; rep2/rep3 repeat Direct. Draw -1 is noiseless. Accuracy is in percent. Test indices start at zero; all runs reuse the same images. |
+| Supplementary Fig. 30, Note 11 and Table 24 | budget, transmission_sd, threshold, stress, stress_replicates, holdout, holdout_summary and counterexample. Amplitudes and SDs are fractions, not percentages. Use K=2 for Fig. 30. Holdout bits use pooled MSE and frozen splits. |
+
+## Original simulation and per-bank comparison
+
 A PyTorch simulation of a convolutional neural network whose weights are stored
 as binary written/unwritten sites in ten depth planes of a rewritable optical
 material. The network is trained on MNIST with the material treated as a

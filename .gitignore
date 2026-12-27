@@ -12,6 +12,7 @@ outputs/
 *.npz
 *.npy
 *.csv
+!examples/fixed_budget/*.csv
 *.png
 *.jpg
 *.jpeg
