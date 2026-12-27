@@ -13,6 +13,7 @@ outputs/
 *.npy
 *.csv
 !examples/fixed_budget/*.csv
+!examples/fixed_budget/reference_weights.npz
 *.png
 *.jpg
 *.jpeg

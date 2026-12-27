@@ -43,24 +43,32 @@ def model(seed, mode):
     return net
 
 
-def predict(data, net, rng):
+def forward_logits(data, net, rng, budget=1e8, shares=None):
     """Preserve batch/layer/detector order: changing it changes the noise stream."""
-    labels = []
+    logits = []
     peak = total = 0.0
     for start in range(0, len(data), 256):
         values = data[start : start + 256]
         for name in LAYERS:
             columns, gains, bias = net[name]
-            k, _, outputs, inputs = columns.shape
             scale = np.maximum(1, values.max(axis=-1, keepdims=True))
             x = values / scale
             total += x.sum()
-            y = (x @ columns.reshape(-1, inputs).T).reshape(*x.shape[:-1], k, 2, outputs)
-            factor = 1e8 / (2 * k * outputs)
-            peak = max(peak, y.max() * factor)
-            if rng is not None:
-                y = (rng.poisson(y * factor) + 3 * rng.standard_normal(y.shape)) / factor
-            values = ((y[..., 0, :] - y[..., 1, :]) * gains[:, None]).sum(axis=-2) * scale
+            if gains is None:  # Electronic FP or noiseless per-output Scaled baseline.
+                values = (x @ columns.T) * scale
+            else:
+                k, _, outputs, inputs = columns.shape
+                y = (x @ columns.reshape(-1, inputs).T).reshape(*x.shape[:-1], k, 2, outputs)
+                factor = (
+                    budget / (2 * k * outputs)
+                    if shares is None
+                    else budget * shares[:, None, None] / (2 * outputs)
+                )
+                lam = y * factor
+                peak = max(peak, lam.max())
+                if rng is not None:
+                    y = (rng.poisson(lam) + 3 * rng.standard_normal(y.shape)) / factor
+                values = ((y[..., 0, :] - y[..., 1, :]) * gains[:, None]).sum(axis=-2) * scale
             if name == "conv":
                 maps = torch.from_numpy(values).transpose(1, 2).reshape(-1, 3, 10, 10)
                 values = F.adaptive_avg_pool2d(maps.relu(), 3).flatten(1).numpy()
@@ -68,8 +76,13 @@ def predict(data, net, rng):
                 values += bias
                 if name != "fc3":
                     values = np.maximum(values, 0)
-        labels.append(values.argmax(1))
-    return np.concatenate(labels), peak, total * 1e8 / len(data)
+        logits.append(values)
+    return np.concatenate(logits), peak, total * budget / len(data)
+
+
+def predict(data, net, rng):
+    logits, peak, total = forward_logits(data, net, rng)
+    return logits.argmax(1), peak, total
 
 
 def simulate(folder, save):

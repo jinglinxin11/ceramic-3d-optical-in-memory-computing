@@ -28,9 +28,24 @@ def verify(path):
     print(f"Verified {path.name}", flush=True)
 
 
+def writer(output, check):
+    def save(name, rows):
+        rows = iter(rows)
+        first = next(rows)
+        with (output / (name + ".csv")).open("x", encoding="utf-8", newline="") as out:
+            csv_writer = csv.DictWriter(out, fieldnames=list(first), lineterminator="\n")
+            csv_writer.writeheader()
+            csv_writer.writerow(first)
+            csv_writer.writerows(rows)
+        if check:
+            verify(output / (name + ".csv"))
+
+    return save
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("experiment", choices=["mvm", "sensitivity", "mnist", "all"])
+    parser.add_argument("experiment", choices=["mvm", "sensitivity", "mnist", "classifier", "all"])
     parser.add_argument("--data", type=Path, default=Path("data/MNIST/raw"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
@@ -41,16 +56,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
 
-    def save(name, rows):
-        rows = iter(rows)
-        first = next(rows)
-        with (args.output / (name + ".csv")).open("x", encoding="utf-8", newline="") as out:
-            writer = csv.DictWriter(out, fieldnames=list(first), lineterminator="\n")
-            writer.writeheader()
-            writer.writerow(first)
-            writer.writerows(rows)
-        if args.verify:
-            verify(args.output / (name + ".csv"))
+    save = writer(args.output, args.verify)
 
     if args.experiment in ("all", "mvm"):
         from .mvm import simulate
@@ -64,6 +70,12 @@ def main():
         from .mnist import simulate, torch
 
         torch.set_num_threads(3)
+        simulate(args.data, save)
+    if args.experiment in ("all", "classifier"):
+        from .classifier import simulate
+        from .mnist import torch
+
+        torch.set_num_threads(4)
         simulate(args.data, save)
 
 
