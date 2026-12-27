@@ -1,4 +1,6 @@
-# Reproduction guide: Section 2.6 / Supplementary Information
+# Historical twelve-kernel model: reproduction guide
+
+For the three-kernel model and shared photon budget, see the [current reproduction instructions](../README.md).
 
 This guide documents release **v1.1.0**, preserving the v1.0.0 training kernels.
 It contains operational details moved

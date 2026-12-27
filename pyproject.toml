@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rewritable-volumetric-residual-cnn"
 version = "0.2.0"
-description = "Ideal three-bank differential material encoding for a compact MNIST CNN"
-readme = "docs/residual_material_cnn/README_CN.md"
+description = "Simulation of ceramic-based three-dimensional optical in-memory computing"
+readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,7 +18,7 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
-  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Physics",
 ]
 
 [project.optional-dependencies]
@@ -30,8 +30,8 @@ legacy = ["scikit-learn>=1.6,<2", "matplotlib>=3.10,<4"]
 residual-material-cnn = "residual_material_cnn.cli:main"
 
 [project.urls]
-Repository = "https://github.com/jinglinxin11/rewritable-volumetric-optical-simulation"
-Issues = "https://github.com/jinglinxin11/rewritable-volumetric-optical-simulation/issues"
+Repository = "https://github.com/jinglinxin11/ceramic-3d-optical-in-memory-computing"
+Issues = "https://github.com/jinglinxin11/ceramic-3d-optical-in-memory-computing/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -2,7 +2,7 @@
 
 Version v1.1.0 adds reporting tools, not a different trained model.
 The published v1.0.0 release and frozen training kernels are unchanged.
-[Release assets](https://github.com/jinglinxin11/rewritable-volumetric-optical-simulation/releases/tag/v1.1.0)
+[Release assets](https://github.com/jinglinxin11/ceramic-3d-optical-in-memory-computing/releases/tag/v1.1.0)
 provide Supplementary Data 1, the code snapshot and supplementary figure exports.
 No manuscript DOCX or raw MNIST is uploaded. No DOI is assigned.
 
